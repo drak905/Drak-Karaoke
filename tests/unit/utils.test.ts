@@ -112,6 +112,8 @@ describe("wsMessageSchema", () => {
     expect(wsMessageSchema.safeParse({ type: "skip_song" }).success).toBe(true);
     expect(wsMessageSchema.safeParse({ type: "play" }).success).toBe(true);
     expect(wsMessageSchema.safeParse({ type: "pause" }).success).toBe(true);
+    expect(wsMessageSchema.safeParse({ type: "ping" }).success).toBe(true);
+    expect(wsMessageSchema.safeParse({ type: "pong" }).success).toBe(true);
   });
 
   it("rejects unknown message types", () => {

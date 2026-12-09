@@ -326,4 +326,61 @@ describe("WebSocket integration", () => {
     );
     expect(deviceLeft.deviceName).toBe("Phone");
   });
+
+  it("responds to ping with pong, normalizes lowercase roomCode, and syncs room_state after TV reconnect", async () => {
+    const createRes = await request(baseUrl).post("/api/rooms");
+    expect(createRes.status).toBe(200);
+    const code = createRes.body.code as string;
+    createdRoomCodes.push(code);
+
+    const { ws: tvWs, messages: tvMessages } = await connectWs();
+    tvWs.send(JSON.stringify({ type: "ping" }));
+    const pongMsg = await waitForMessage(tvMessages, (msg) => msg.type === "pong");
+    expect(pongMsg).toEqual({ type: "pong" });
+
+    // Lowercase roomCode should still join cleanly
+    tvWs.send(
+      JSON.stringify({
+        type: "join_room",
+        roomCode: code.toLowerCase(),
+        deviceName: "TV",
+        deviceType: "tv",
+      }),
+    );
+    const initialState = await waitForMessage(tvMessages, (msg) => msg.type === "room_state");
+    expect(initialState.room.code).toBe(code);
+
+    // Simulate TV idle disconnect (e.g., proxy timeout) before Mobile adds a song
+    tvWs.close();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    const song1 = {
+      videoId: "reconnect-vid-1",
+      title: "Reconnect Karaoke Song",
+      thumbnail: "https://example.com/rc1.jpg",
+      channelTitle: "Reconnect Channel",
+      duration: "3:45",
+    };
+    const addRes = await request(baseUrl)
+      .post(`/api/rooms/${code}/queue`)
+      .send(song1);
+    expect(addRes.status).toBe(200);
+
+    // TV reconnects and receives full room_state including active song
+    const { ws: tvWs2, messages: tvMessages2 } = await connectWs();
+    tvWs2.send(
+      JSON.stringify({
+        type: "join_room",
+        roomCode: code,
+        deviceName: "TV",
+        deviceType: "tv",
+      }),
+    );
+    const syncedState = await waitForMessage(tvMessages2, (msg) => msg.type === "room_state");
+    expect(syncedState.room.currentVideoId).toBe(song1.videoId);
+    expect(syncedState.room.isPlaying).toBe(true);
+    expect(syncedState.queue).toHaveLength(1);
+    expect(syncedState.queue[0].videoId).toBe(song1.videoId);
+    expect(syncedState.queue[0].status).toBe("playing");
+  });
 });

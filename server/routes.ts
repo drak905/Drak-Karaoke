@@ -62,7 +62,29 @@ export async function registerRoutes(
 ): Promise<Server> {
   
   const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  const aliveSockets = new WeakMap<WebSocket, boolean>();
+
+  // Keep proxies (Cloudflare 100s idle timeout) and client presence clean
+  const heartbeatInterval = setInterval(() => {
+    wss.clients.forEach((client) => {
+      if (aliveSockets.get(client) === false) {
+        client.terminate();
+        return;
+      }
+      aliveSockets.set(client, false);
+      if (client.readyState === WebSocket.OPEN) {
+        client.ping();
+      }
+    });
+  }, 30000);
+  heartbeatInterval.unref();
+
+  wss.on('close', () => {
+    clearInterval(heartbeatInterval);
+  });
+
   httpServer.on('close', () => {
+    clearInterval(heartbeatInterval);
     wss.clients.forEach((client) => {
       if (client.readyState === WebSocket.OPEN) {
         client.close();
@@ -73,27 +95,44 @@ export async function registerRoutes(
 
   wss.on('connection', (ws: WebSocket) => {
     let currentRoomId: string | null = null;
+    let currentRoomCode: string | null = null;
     let currentDeviceId: string | null = null;
 
+    aliveSockets.set(ws, true);
+    ws.on('pong', () => {
+      aliveSockets.set(ws, true);
+    });
+
     ws.on('message', async (data) => {
+      aliveSockets.set(ws, true);
       try {
         const message = JSON.parse(data.toString()) as WSMessage;
 
         switch (message.type) {
+          case 'ping': {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'pong' }));
+            }
+            break;
+          }
+
           case 'join_room': {
-            const room = await storage.getRoomByCode(message.roomCode);
+            const roomCode = message.roomCode.trim().toUpperCase();
+            const room = await storage.getRoomByCode(roomCode);
             if (!room) {
               ws.send(JSON.stringify({ type: 'error', message: 'Room not found' }));
               return;
             }
 
             currentRoomId = room.id;
+            currentRoomCode = room.code;
             currentDeviceId = randomUUID();
             
             if (!roomConnections.has(room.id)) {
               roomConnections.set(room.id, new Set());
             }
-            roomConnections.get(room.id)!.add(ws);
+            const connections = roomConnections.get(room.id)!;
+            connections.add(ws);
 
             // Track device
             const device: ConnectedDevice = {
@@ -107,6 +146,8 @@ export async function registerRoutes(
               roomDevices.set(room.id, new Map());
             }
             roomDevices.get(room.id)!.set(ws, device);
+
+            console.log(`[ws] ${device.type} (${device.name}) joined room ${room.code} (clients=${connections.size})`);
 
             const queue = await storage.getQueueByRoomId(room.id);
             const devices = getDevicesInRoom(room.id);
@@ -212,6 +253,7 @@ export async function registerRoutes(
         const connections = roomConnections.get(currentRoomId);
         if (connections) {
           connections.delete(ws);
+          console.log(`[ws] ${leftDevice?.type ?? 'unknown'} (${leftDevice?.name ?? 'unknown'}) left room ${currentRoomCode ?? currentRoomId} (remaining=${connections.size})`);
           if (connections.size === 0) {
             roomConnections.delete(currentRoomId);
           } else if (leftDevice) {
@@ -229,7 +271,7 @@ export async function registerRoutes(
 
   // Health check endpoint verifying Express + PostgreSQL connectivity
   app.get('/api/health', async (_req, res) => {
-    const dbConnected = await testConnection();
+    const dbConnected = await testConnection(true);
     const timestamp = new Date().toISOString();
     if (!dbConnected) {
       return res.status(503).json({ status: 'error', db: 'disconnected', timestamp });
@@ -372,7 +414,9 @@ export async function registerRoutes(
       }
 
       const queue = await storage.getQueueByRoomId(room.id);
-      
+      const clientCount = roomConnections.get(room.id)?.size ?? 0;
+      console.log(`[ws] broadcasting queue add in room ${room.code} to ${clientCount} client(s) (firstSong=${isFirstSong})`);
+
       broadcastToRoom(room.id, { type: 'song_added', song: queueItem });
       broadcastToRoom(room.id, { type: 'queue_updated', queue });
 

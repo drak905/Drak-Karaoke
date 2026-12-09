@@ -34,6 +34,18 @@ export default function TVPage() {
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const applauseRef = useRef<HTMLAudioElement | null>(null);
   const scoreInProgressRef = useRef(false);
+  const roomCodeRef = useRef<string | null>(null);
+  const isPlayingRef = useRef(false);
+  const currentVideoIdRef = useRef<string | null>(null);
+  const playerReadyRef = useRef(false);
+  const unmountedRef = useRef(false);
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const heartbeatTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const tRef = useRef(t);
+
+  isPlayingRef.current = isPlaying;
+  currentVideoIdRef.current = currentVideoId;
+  tRef.current = t;
 
   useEffect(() => {
     if (window.YT && window.YT.Player) {
@@ -57,9 +69,10 @@ export default function TVPage() {
 
   useEffect(() => {
     if (!ytReady) return;
-    
+
     if (!currentVideoId) {
       if (playerRef.current) {
+        playerReadyRef.current = false;
         try {
           playerRef.current.destroy();
         } catch (e) {}
@@ -71,44 +84,61 @@ export default function TVPage() {
     if (!playerContainerRef.current) return;
 
     if (playerRef.current) {
-      try {
-        playerRef.current.loadVideoById(currentVideoId);
-        if (isPlaying) {
-          playerRef.current.playVideo();
-        }
-      } catch (e) {}
+      if (playerReadyRef.current) {
+        try {
+          playerRef.current.loadVideoById(currentVideoId);
+          if (isPlayingRef.current) {
+            playerRef.current.playVideo();
+          }
+        } catch (e) {}
+      }
       return;
     }
 
+    const initialVideoId = currentVideoId;
+    playerReadyRef.current = false;
     playerRef.current = new window.YT.Player("youtube-player", {
-      videoId: currentVideoId,
+      videoId: initialVideoId,
       playerVars: {
         autoplay: 1,
-        controls: 0,
-        disablekb: 1,
-        fs: 0,
+        controls: 1,
+        enablejsapi: 1,
+        playsinline: 1,
+        origin: window.location.origin,
         modestbranding: 1,
         rel: 0,
-        showinfo: 0,
       },
       events: {
         onReady: (event: any) => {
-          if (isPlaying) {
-            event.target.playVideo();
+          playerReadyRef.current = true;
+          const latestVideoId = currentVideoIdRef.current;
+          if (latestVideoId && latestVideoId !== initialVideoId) {
+            event.target.loadVideoById?.(latestVideoId);
+          }
+          if (isPlayingRef.current) {
+            event.target.playVideo?.();
           }
         },
         onStateChange: (event: any) => {
-          if (event.data === window.YT.PlayerState.ENDED) {
+          if (event.data === window.YT?.PlayerState?.ENDED) {
             handleVideoEnd();
           }
         },
+        onError: (event: any) => {
+          console.error("YouTube player error:", event?.data);
+          toast({
+            title: tRef.current.error,
+            description: `YouTube playback error (code ${event?.data ?? "unknown"}). Try skipping or selecting another video.`,
+            variant: "destructive",
+          });
+        },
       },
     });
-  }, [ytReady, currentVideoId]);
+  }, [ytReady, currentVideoId, toast]);
 
   useEffect(() => {
-    if (!playerRef.current) return;
-    
+    if (!playerRef.current || !playerReadyRef.current) return;
+
     if (isPlaying) {
       playerRef.current.playVideo?.();
     } else {
@@ -116,19 +146,53 @@ export default function TVPage() {
     }
   }, [isPlaying]);
 
+  const clearSocketTimers = useCallback(() => {
+    if (reconnectTimerRef.current) {
+      clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+    if (heartbeatTimerRef.current) {
+      clearInterval(heartbeatTimerRef.current);
+      heartbeatTimerRef.current = null;
+    }
+  }, []);
+
   const connectWebSocket = useCallback((roomCode: string) => {
+    const normalizedCode = roomCode.toUpperCase();
+    roomCodeRef.current = normalizedCode;
+    clearSocketTimers();
+
+    if (wsRef.current) {
+      wsRef.current.onopen = null;
+      wsRef.current.onmessage = null;
+      wsRef.current.onerror = null;
+      wsRef.current.onclose = null;
+      try {
+        wsRef.current.close();
+      } catch (e) {}
+      wsRef.current = null;
+    }
+
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
     wsRef.current = ws;
 
     ws.onopen = () => {
-      ws.send(JSON.stringify({ type: "join_room", roomCode, deviceName: "TV", deviceType: "tv" }));
+      ws.send(JSON.stringify({ type: "join_room", roomCode: normalizedCode, deviceName: "TV", deviceType: "tv" }));
+      heartbeatTimerRef.current = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "ping" }));
+        }
+      }, 25000);
     };
 
     ws.onmessage = (event) => {
       const message = JSON.parse(event.data);
 
       switch (message.type) {
+        case "pong":
+          break;
+
         case "room_state":
           setRoom(message.room);
           setQueue(message.queue);
@@ -144,7 +208,7 @@ export default function TVPage() {
 
         case "song_added":
           toast({
-            title: t.addedToQueue,
+            title: tRef.current.addedToQueue,
             description: message.song.title,
             className: "bg-success text-success-foreground border-success",
             duration: 5000,
@@ -163,7 +227,7 @@ export default function TVPage() {
         case "device_joined":
           setDevices(prev => [...prev, message.device]);
           toast({
-            title: `${message.device.name} ${t.deviceJoined}`,
+            title: `${message.device.name} ${tRef.current.deviceJoined}`,
             className: "bg-success text-success-foreground border-success",
             duration: 3000,
           });
@@ -172,7 +236,7 @@ export default function TVPage() {
         case "device_left":
           setDevices(prev => prev.filter(d => d.id !== message.deviceId));
           toast({
-            title: `${message.deviceName} ${t.deviceLeft}`,
+            title: `${message.deviceName} ${tRef.current.deviceLeft}`,
             duration: 3000,
           });
           break;
@@ -183,16 +247,26 @@ export default function TVPage() {
       }
     };
 
+    ws.onerror = () => {
+      console.error("TV WebSocket error");
+    };
+
     ws.onclose = () => {
-      setTimeout(() => {
-        if (room?.code) {
-          connectWebSocket(room.code);
-        }
-      }, 3000);
+      if (heartbeatTimerRef.current) {
+        clearInterval(heartbeatTimerRef.current);
+        heartbeatTimerRef.current = null;
+      }
+      if (!unmountedRef.current && roomCodeRef.current) {
+        reconnectTimerRef.current = setTimeout(() => {
+          if (!unmountedRef.current && roomCodeRef.current) {
+            connectWebSocket(roomCodeRef.current);
+          }
+        }, 2000);
+      }
     };
 
     return ws;
-  }, [room?.code, toast]);
+  }, [clearSocketTimers, toast]);
 
   const createRoom = async () => {
     setIsCreatingRoom(true);
@@ -247,10 +321,41 @@ export default function TVPage() {
   };
 
   useEffect(() => {
-    return () => {
-      wsRef.current?.close();
+    unmountedRef.current = false;
+
+    const handleResume = () => {
+      const code = roomCodeRef.current;
+      const ws = wsRef.current;
+      if (
+        code &&
+        (!ws ||
+          ws.readyState === WebSocket.CLOSED ||
+          ws.readyState === WebSocket.CLOSING)
+      ) {
+        connectWebSocket(code);
+      }
     };
-  }, []);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        handleResume();
+      }
+    };
+
+    window.addEventListener("online", handleResume);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      unmountedRef.current = true;
+      window.removeEventListener("online", handleResume);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      clearSocketTimers();
+      if (wsRef.current) {
+        wsRef.current.onclose = null;
+        wsRef.current.close();
+      }
+    };
+  }, [clearSocketTimers, connectWebSocket]);
 
   const allQueueSongs = queue;
   const upcomingSongs = queue.filter((item) => item.status === "waiting");

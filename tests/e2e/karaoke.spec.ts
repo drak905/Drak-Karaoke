@@ -147,3 +147,131 @@ test("TV and Mobile synchronize karaoke room, queue, skip, and remove in real ti
   expect(tvErrors).toEqual([]);
   expect(mobileErrors).toEqual([]);
 });
+
+test("TV auto-reconnects after WebSocket drop and starts YT.Player when Mobile adds a song", async ({
+  browser,
+  baseURL,
+}) => {
+  const tvContext = await browser.newContext({
+    baseURL,
+    viewport: { width: 1280, height: 720 },
+    ignoreHTTPSErrors: true,
+  });
+  const mobileContext = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    ignoreHTTPSErrors: true,
+  });
+
+  const tvErrors: string[] = [];
+  const mobileErrors: string[] = [];
+
+  try {
+    const tvPage = await tvContext.newPage();
+    const mobilePage = await mobileContext.newPage();
+
+    tvPage.on("pageerror", (error) => tvErrors.push(error.message));
+    mobilePage.on("pageerror", (error) => mobileErrors.push(error.message));
+
+    await tvPage.addInitScript(() => {
+      const w = window as any;
+      w.__tvSockets = [];
+      const OrigWS = window.WebSocket;
+      w.WebSocket = function (...args: any[]) {
+        const ws = new (OrigWS as any)(...args);
+        w.__tvSockets.push(ws);
+        return ws;
+      };
+      w.WebSocket.prototype = OrigWS.prototype;
+      w.WebSocket.CONNECTING = OrigWS.CONNECTING;
+      w.WebSocket.OPEN = OrigWS.OPEN;
+      w.WebSocket.CLOSING = OrigWS.CLOSING;
+      w.WebSocket.CLOSED = OrigWS.CLOSED;
+
+      w.__ytLog = {
+        createdVideoIds: [] as string[],
+        loadedVideoIds: [] as string[],
+        playCalls: 0,
+        pauseCalls: 0,
+      };
+      w.YT = {
+        PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 },
+        Player: class MockYTPlayer {
+          constructor(_el: string, opts: any) {
+            w.__ytLog.createdVideoIds.push(opts.videoId);
+            setTimeout(() => {
+              opts?.events?.onReady?.({ target: this });
+            }, 50);
+          }
+          loadVideoById(id: string) {
+            w.__ytLog.loadedVideoIds.push(id);
+          }
+          playVideo() {
+            w.__ytLog.playCalls += 1;
+          }
+          pauseVideo() {
+            w.__ytLog.pauseCalls += 1;
+          }
+          destroy() {}
+        },
+      };
+    });
+
+    await stubExternalRequests(tvPage, true);
+    await stubExternalRequests(mobilePage, false);
+
+    await mobilePage.route("**/api/youtube/search*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(MOCK_SEARCH_RESULTS),
+      }),
+    );
+
+    await tvPage.goto("/tv");
+    await tvPage.getByTestId("button-create-room").click();
+    const roomCodeDisplay = tvPage.getByTestId("display-room-code");
+    await expect(roomCodeDisplay).toBeVisible();
+    const roomCode = ((await roomCodeDisplay.textContent()) ?? "").match(/[A-Z2-9]{6}/)![0];
+    await expect(tvPage.getByTestId("display-connected-devices")).toContainText("TV");
+
+    await mobilePage.goto(`/mobile?room=${roomCode}`);
+    await mobilePage.getByTestId("button-join-room").click();
+    await expect(mobilePage.getByTestId("text-room-code")).toHaveText(roomCode);
+
+    // Drop TV's WebSocket as Cloudflare does after 100s idle, then add a song on Mobile while disconnected
+    await tvPage.evaluate(() => {
+      const w = window as any;
+      w.__tvSockets[0]?.close();
+    });
+
+    await mobilePage.getByTestId("input-search").fill("bolero");
+    await mobilePage.getByTestId("button-search").click();
+    await mobilePage.getByTestId("button-add-vid-alpha-01").click();
+
+    // TV should auto-reconnect within ~2s, display Song One, and call YT.Player.playVideo()
+    await expect(tvPage.getByTestId("text-current-song")).toHaveText("Song One Karaoke Test", {
+      timeout: 10000,
+    });
+    await expect
+      .poll(async () => {
+        return await tvPage.evaluate(() => (window as any).__ytLog);
+      })
+      .toMatchObject({
+        createdVideoIds: ["vid-alpha-01"],
+      });
+    await expect
+      .poll(async () => {
+        return await tvPage.evaluate(() => (window as any).__ytLog.playCalls);
+      })
+      .toBeGreaterThanOrEqual(1);
+    const socketCount = await tvPage.evaluate(() => (window as any).__tvSockets.length);
+    expect(socketCount).toBeGreaterThanOrEqual(2);
+  } finally {
+    await tvContext.close();
+    await mobileContext.close();
+  }
+
+  expect(tvErrors).toEqual([]);
+  expect(mobileErrors).toEqual([]);
+});

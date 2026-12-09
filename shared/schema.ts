@@ -83,6 +83,8 @@ export const wsMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("remove_song"), songId: z.string() }),
   z.object({ type: z.literal("play") }),
   z.object({ type: z.literal("pause") }),
+  z.object({ type: z.literal("ping") }),
+  z.object({ type: z.literal("pong") }),
   z.object({ type: z.literal("error"), message: z.string() }),
   z.object({ type: z.literal("devices_updated"), devices: z.array(connectedDeviceSchema) }),
   z.object({ type: z.literal("device_joined"), device: connectedDeviceSchema }),
