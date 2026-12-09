@@ -47,6 +47,7 @@ describe("REST API integration", () => {
       const res = await request(app).get("/api/health");
 
       expect(res.status).toBe(200);
+      expect(res.headers["cache-control"]).toContain("no-store");
       expect(res.body.status).toBe("ok");
       expect(res.body.db).toBe("connected");
       expect(typeof res.body.timestamp).toBe("string");
@@ -59,6 +60,7 @@ describe("REST API integration", () => {
       const res = await request(app).get("/api/health");
 
       expect(res.status).toBe(503);
+      expect(res.headers["cache-control"]).toContain("no-store");
       expect(res.body.db).toBe("disconnected");
     });
   });
@@ -76,6 +78,7 @@ describe("REST API integration", () => {
 
       const upperRes = await request(app).get(`/api/rooms/${code}`);
       expect(upperRes.status).toBe(200);
+      expect(upperRes.headers["cache-control"]).toContain("no-store");
       expect(upperRes.body.room.code).toBe(code);
       expect(upperRes.body.queue).toEqual([]);
 

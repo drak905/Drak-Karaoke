@@ -84,7 +84,8 @@ test("TV and Mobile synchronize karaoke room, queue, skip, and remove in real ti
     );
 
     // 1. TV creates a room and displays QR code and room code
-    await tvPage.goto("/tv");
+    const tvResponse = await tvPage.goto("/tv");
+    expect(tvResponse?.headers()["cache-control"]).toContain("no-store");
     await tvPage.getByTestId("button-create-room").click();
 
     const roomCodeDisplay = tvPage.getByTestId("display-room-code");

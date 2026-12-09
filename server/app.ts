@@ -42,6 +42,11 @@ export async function createApp(
 
   app.use(express.urlencoded({ extended: false }));
 
+  app.use("/api", (_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    next();
+  });
+
   app.use((req, res, next) => {
     const start = Date.now();
     const path = req.path;
