@@ -92,6 +92,44 @@ test("TV and Mobile synchronize karaoke room, queue, skip, and remove in real ti
     await expect(roomCodeDisplay).toBeVisible();
     await expect(tvPage.getByTestId("qr-code-container")).toBeVisible();
 
+    const tvColorScheme = await tvPage.evaluate(() => ({
+      meta: document.querySelector('meta[name="color-scheme"]')?.getAttribute("content"),
+      hasDarkClass: document.documentElement.classList.contains("dark"),
+    }));
+    expect(tvColorScheme).toEqual({ meta: "dark light", hasDarkClass: true });
+
+    const qrCheck = await tvPage.evaluate(() => {
+      return ["qr-code-header", "qr-code-container"].map((testId) => {
+        const canvas = document.querySelector(
+          `[data-testid="${testId}"] canvas`,
+        ) as HTMLCanvasElement | null;
+        if (!canvas || canvas.width <= 0 || canvas.height <= 0) {
+          return { testId, ok: false, hasBlack: false, hasWhite: false };
+        }
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          return { testId, ok: false, hasBlack: false, hasWhite: false };
+        }
+        const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let hasBlack = false;
+        let hasWhite = false;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const a = data[i + 3];
+          if (r === 0 && g === 0 && b === 0 && a === 255) hasBlack = true;
+          if (r === 255 && g === 255 && b === 255 && a === 255) hasWhite = true;
+          if (hasBlack && hasWhite) break;
+        }
+        return { testId, ok: true, hasBlack, hasWhite };
+      });
+    });
+    expect(qrCheck).toEqual([
+      { testId: "qr-code-header", ok: true, hasBlack: true, hasWhite: true },
+      { testId: "qr-code-container", ok: true, hasBlack: true, hasWhite: true },
+    ]);
+
     const roomCodeText = (await roomCodeDisplay.textContent()) ?? "";
     const roomCodeMatch = roomCodeText.match(/[A-Z2-9]{6}/);
     expect(roomCodeMatch).not.toBeNull();
@@ -105,6 +143,11 @@ test("TV and Mobile synchronize karaoke room, queue, skip, and remove in real ti
     await expect(mobilePage.getByTestId("input-room-code")).toHaveValue(roomCode);
     await mobilePage.getByTestId("button-join-room").click();
     await expect(mobilePage.getByTestId("text-room-code")).toHaveText(roomCode);
+
+    const mobileHasDark = await mobilePage.evaluate(() =>
+      document.documentElement.classList.contains("dark"),
+    );
+    expect(mobileHasDark).toBe(false);
 
     // 3. TV reflects connected Guest device
     await expect(tvPage.getByTestId("display-connected-devices")).toContainText("Guest");
@@ -239,6 +282,11 @@ test("TV auto-reconnects after WebSocket drop and starts YT.Player when Mobile a
     await mobilePage.goto(`/mobile?room=${roomCode}`);
     await mobilePage.getByTestId("button-join-room").click();
     await expect(mobilePage.getByTestId("text-room-code")).toHaveText(roomCode);
+
+    const mobileHasDark = await mobilePage.evaluate(() =>
+      document.documentElement.classList.contains("dark"),
+    );
+    expect(mobileHasDark).toBe(false);
 
     // Drop TV's WebSocket as Cloudflare does after 100s idle, then add a song on Mobile while disconnected
     await tvPage.evaluate(() => {

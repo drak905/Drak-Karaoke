@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Play, Pause, SkipForward, Music, Users, Star, Smartphone, Monitor } from "lucide-react";
 import type { Room, QueueItem, ConnectedDevice } from "@shared/schema";
 import { useLanguage } from "@/lib/useLanguage";
-import { QRCodeSVG } from "qrcode.react";
+import { QRCodeCanvas } from "qrcode.react";
 
 declare global {
   interface Window {
@@ -46,6 +46,13 @@ export default function TVPage() {
   isPlayingRef.current = isPlaying;
   currentVideoIdRef.current = currentVideoId;
   tRef.current = t;
+
+  useEffect(() => {
+    document.documentElement.classList.add("dark");
+    return () => {
+      document.documentElement.classList.remove("dark");
+    };
+  }, []);
 
   useEffect(() => {
     if (window.YT && window.YT.Player) {
@@ -464,12 +471,17 @@ export default function TVPage() {
             className="flex items-center gap-4 bg-card px-4 py-2 rounded-lg"
             data-testid="display-room-code"
           >
-            <div className="bg-white p-1.5 rounded-lg" data-testid="qr-code-header">
-              <QRCodeSVG
+            <div
+              className="qr-code-surface bg-white p-1 rounded-lg shrink-0"
+              data-testid="qr-code-header"
+            >
+              <QRCodeCanvas
                 value={`${window.location.origin}/mobile?room=${room.code}`}
-                size={48}
+                size={64}
                 level="M"
-                includeMargin={false}
+                marginSize={2}
+                bgColor="#FFFFFF"
+                fgColor="#000000"
               />
             </div>
             <div className="flex flex-col">
@@ -539,12 +551,17 @@ export default function TVPage() {
           data-testid="display-empty-state"
         >
           <div className="text-center p-12">
-            <div className="bg-white p-6 rounded-2xl inline-block mb-6" data-testid="qr-code-container">
-              <QRCodeSVG
+            <div
+              className="qr-code-surface bg-white p-4 rounded-2xl inline-block mb-6"
+              data-testid="qr-code-container"
+            >
+              <QRCodeCanvas
                 value={`${window.location.origin}/mobile?room=${room.code}`}
                 size={200}
                 level="H"
-                includeMargin={false}
+                marginSize={2}
+                bgColor="#FFFFFF"
+                fgColor="#000000"
               />
             </div>
             <h2 className="text-3xl font-bold mb-2">{t.scanToJoin}</h2>
