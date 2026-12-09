@@ -36,6 +36,13 @@ export default function MobilePage() {
   const wsRef = useRef<WebSocket | null>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const autoJoinAttempted = useRef(false);
+  const roomCodeRef = useRef<string | null>(null);
+  const unmountedRef = useRef(false);
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const heartbeatTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const tRef = useRef(t);
+
+  tRef.current = t;
 
   // Auto-fill room code from URL query parameter (from QR code scan)
   useEffect(() => {
@@ -47,20 +54,54 @@ export default function MobilePage() {
     }
   }, []);
 
+  const clearSocketTimers = useCallback(() => {
+    if (reconnectTimerRef.current) {
+      clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+    if (heartbeatTimerRef.current) {
+      clearInterval(heartbeatTimerRef.current);
+      heartbeatTimerRef.current = null;
+    }
+  }, []);
+
   const connectWebSocket = useCallback((code: string) => {
+    const normalizedCode = code.toUpperCase();
+    roomCodeRef.current = normalizedCode;
+    clearSocketTimers();
+
+    if (wsRef.current) {
+      wsRef.current.onopen = null;
+      wsRef.current.onmessage = null;
+      wsRef.current.onerror = null;
+      wsRef.current.onclose = null;
+      try {
+        wsRef.current.close();
+      } catch (e) {}
+      wsRef.current = null;
+    }
+
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
     wsRef.current = ws;
 
     ws.onopen = () => {
       const guestName = `Guest ${Math.floor(Math.random() * 1000)}`;
-      ws.send(JSON.stringify({ type: "join_room", roomCode: code, deviceName: guestName, deviceType: "mobile" }));
+      ws.send(JSON.stringify({ type: "join_room", roomCode: normalizedCode, deviceName: guestName, deviceType: "mobile" }));
+      heartbeatTimerRef.current = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "ping" }));
+        }
+      }, 25000);
     };
 
     ws.onmessage = (event) => {
       const message = JSON.parse(event.data);
 
       switch (message.type) {
+        case "pong":
+          break;
+
         case "room_state":
           setRoom(message.room);
           setQueue(message.queue);
@@ -72,7 +113,7 @@ export default function MobilePage() {
 
         case "song_added":
           toast({
-            title: t.songAdded,
+            title: tRef.current.songAdded,
             description: message.song.title,
             className: "bg-success text-success-foreground border-success",
           });
@@ -80,7 +121,7 @@ export default function MobilePage() {
 
         case "error":
           toast({
-            title: t.error,
+            title: tRef.current.error,
             description: message.message,
             variant: "destructive",
           });
@@ -88,16 +129,26 @@ export default function MobilePage() {
       }
     };
 
+    ws.onerror = () => {
+      console.error("Mobile WebSocket error");
+    };
+
     ws.onclose = () => {
-      setTimeout(() => {
-        if (room?.code) {
-          connectWebSocket(room.code);
-        }
-      }, 3000);
+      if (heartbeatTimerRef.current) {
+        clearInterval(heartbeatTimerRef.current);
+        heartbeatTimerRef.current = null;
+      }
+      if (!unmountedRef.current && roomCodeRef.current) {
+        reconnectTimerRef.current = setTimeout(() => {
+          if (!unmountedRef.current && roomCodeRef.current) {
+            connectWebSocket(roomCodeRef.current);
+          }
+        }, 2000);
+      }
     };
 
     return ws;
-  }, [room?.code, toast]);
+  }, [clearSocketTimers, toast]);
 
   const handleJoinRoom = async () => {
     if (roomCode.length !== 6) {
@@ -274,11 +325,42 @@ export default function MobilePage() {
   };
 
   useEffect(() => {
+    unmountedRef.current = false;
+
+    const handleResume = () => {
+      const code = roomCodeRef.current;
+      const ws = wsRef.current;
+      if (
+        code &&
+        (!ws ||
+          ws.readyState === WebSocket.CLOSED ||
+          ws.readyState === WebSocket.CLOSING)
+      ) {
+        connectWebSocket(code);
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        handleResume();
+      }
+    };
+
+    window.addEventListener("online", handleResume);
+    document.addEventListener("visibilitychange", handleVisibility);
+
     return () => {
-      wsRef.current?.close();
+      unmountedRef.current = true;
+      window.removeEventListener("online", handleResume);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      clearSocketTimers();
+      if (wsRef.current) {
+        wsRef.current.onclose = null;
+        wsRef.current.close();
+      }
       recognitionRef.current?.stop();
     };
-  }, []);
+  }, [clearSocketTimers, connectWebSocket]);
 
   const allQueueSongs = queue;
   const waitingSongsCount = queue.filter((item) => item.status === "waiting").length;

@@ -1,42 +1,33 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
+import { type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import type { Room, QueueItem, WSMessage, ConnectedDevice } from "@shared/schema";
-import { z } from "zod";
+import { testConnection } from "./db";
+import { addToQueueSchema, generateRoomCode, parseDuration } from "./utils";
+import type { WSMessage, ConnectedDevice } from "@shared/schema";
 import { randomUUID } from "crypto";
-
-// Round-robin API key rotation for YouTube API
-const apiKeys = [
-  process.env.GOOGLE_API_KEY,
-  process.env.GOOGLE_API_KEY_2,
-  process.env.GOOGLE_API_KEY_3,
-].filter(Boolean) as string[];
 
 let currentKeyIndex = 0;
 
-function getNextApiKey(): string | null {
-  if (apiKeys.length === 0) return null;
-  const key = apiKeys[currentKeyIndex];
-  currentKeyIndex = (currentKeyIndex + 1) % apiKeys.length;
-  return key;
+export function resetApiKeyIndex(): void {
+  currentKeyIndex = 0;
 }
 
-const addToQueueSchema = z.object({
-  videoId: z.string().min(1),
-  title: z.string().min(1),
-  thumbnail: z.string().min(1),
-  channelTitle: z.string().optional(),
-  duration: z.string().optional(),
-});
+function getConfiguredApiKeys(): string[] {
+  return [
+    process.env.GOOGLE_API_KEY,
+    process.env.GOOGLE_API_KEY_2,
+    process.env.GOOGLE_API_KEY_3,
+  ].filter(Boolean) as string[];
+}
 
-function generateRoomCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
+function getNextApiKey(): { key: string; index: number; total: number } | null {
+  const apiKeys = getConfiguredApiKeys();
+  if (apiKeys.length === 0) return null;
+  const index = currentKeyIndex % apiKeys.length;
+  const key = apiKeys[index];
+  currentKeyIndex = (index + 1) % apiKeys.length;
+  return { key, index, total: apiKeys.length };
 }
 
 interface DeviceConnection {
@@ -71,30 +62,77 @@ export async function registerRoutes(
 ): Promise<Server> {
   
   const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  const aliveSockets = new WeakMap<WebSocket, boolean>();
+
+  // Keep proxies (Cloudflare 100s idle timeout) and client presence clean
+  const heartbeatInterval = setInterval(() => {
+    wss.clients.forEach((client) => {
+      if (aliveSockets.get(client) === false) {
+        client.terminate();
+        return;
+      }
+      aliveSockets.set(client, false);
+      if (client.readyState === WebSocket.OPEN) {
+        client.ping();
+      }
+    });
+  }, 30000);
+  heartbeatInterval.unref();
+
+  wss.on('close', () => {
+    clearInterval(heartbeatInterval);
+  });
+
+  httpServer.on('close', () => {
+    clearInterval(heartbeatInterval);
+    wss.clients.forEach((client) => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.close();
+      }
+    });
+    wss.close();
+  });
 
   wss.on('connection', (ws: WebSocket) => {
     let currentRoomId: string | null = null;
+    let currentRoomCode: string | null = null;
     let currentDeviceId: string | null = null;
 
+    aliveSockets.set(ws, true);
+    ws.on('pong', () => {
+      aliveSockets.set(ws, true);
+    });
+
     ws.on('message', async (data) => {
+      aliveSockets.set(ws, true);
       try {
         const message = JSON.parse(data.toString()) as WSMessage;
 
         switch (message.type) {
+          case 'ping': {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'pong' }));
+            }
+            break;
+          }
+
           case 'join_room': {
-            const room = await storage.getRoomByCode(message.roomCode);
+            const roomCode = message.roomCode.trim().toUpperCase();
+            const room = await storage.getRoomByCode(roomCode);
             if (!room) {
               ws.send(JSON.stringify({ type: 'error', message: 'Room not found' }));
               return;
             }
 
             currentRoomId = room.id;
+            currentRoomCode = room.code;
             currentDeviceId = randomUUID();
             
             if (!roomConnections.has(room.id)) {
               roomConnections.set(room.id, new Set());
             }
-            roomConnections.get(room.id)!.add(ws);
+            const connections = roomConnections.get(room.id)!;
+            connections.add(ws);
 
             // Track device
             const device: ConnectedDevice = {
@@ -108,6 +146,8 @@ export async function registerRoutes(
               roomDevices.set(room.id, new Map());
             }
             roomDevices.get(room.id)!.set(ws, device);
+
+            console.log(`[ws] ${device.type} (${device.name}) joined room ${room.code} (clients=${connections.size})`);
 
             const queue = await storage.getQueueByRoomId(room.id);
             const devices = getDevicesInRoom(room.id);
@@ -213,6 +253,7 @@ export async function registerRoutes(
         const connections = roomConnections.get(currentRoomId);
         if (connections) {
           connections.delete(ws);
+          console.log(`[ws] ${leftDevice?.type ?? 'unknown'} (${leftDevice?.name ?? 'unknown'}) left room ${currentRoomCode ?? currentRoomId} (remaining=${connections.size})`);
           if (connections.size === 0) {
             roomConnections.delete(currentRoomId);
           } else if (leftDevice) {
@@ -228,9 +269,14 @@ export async function registerRoutes(
     });
   });
 
-  // Health check endpoint for Railway
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  // Health check endpoint verifying Express + PostgreSQL connectivity
+  app.get('/api/health', async (_req, res) => {
+    const dbConnected = await testConnection(true);
+    const timestamp = new Date().toISOString();
+    if (!dbConnected) {
+      return res.status(503).json({ status: 'error', db: 'disconnected', timestamp });
+    }
+    return res.json({ status: 'ok', db: 'connected', timestamp });
   });
 
   app.post('/api/rooms', async (req, res) => {
@@ -279,12 +325,13 @@ export async function registerRoutes(
         return res.status(400).json({ error: 'Search query required' });
       }
 
-      const apiKey = getNextApiKey();
-      if (!apiKey) {
+      const keyInfo = getNextApiKey();
+      if (!keyInfo) {
         return res.status(500).json({ error: 'YouTube API key not configured' });
       }
+      const { key: apiKey, index, total } = keyInfo;
 
-      console.log(`Using YouTube API key index: ${(currentKeyIndex === 0 ? apiKeys.length : currentKeyIndex) - 1} of ${apiKeys.length}`);
+      console.log(`Using YouTube API key index: ${index} of ${total}`);
 
       const searchQuery = `${query} karaoke`;
       const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=20&q=${encodeURIComponent(searchQuery)}&key=${apiKey}`;
@@ -367,7 +414,9 @@ export async function registerRoutes(
       }
 
       const queue = await storage.getQueueByRoomId(room.id);
-      
+      const clientCount = roomConnections.get(room.id)?.size ?? 0;
+      console.log(`[ws] broadcasting queue add in room ${room.code} to ${clientCount} client(s) (firstSong=${isFirstSong})`);
+
       broadcastToRoom(room.id, { type: 'song_added', song: queueItem });
       broadcastToRoom(room.id, { type: 'queue_updated', queue });
 
@@ -442,18 +491,4 @@ export async function registerRoutes(
   });
 
   return httpServer;
-}
-
-function parseDuration(duration: string): string {
-  const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-  if (!match) return '0:00';
-  
-  const hours = parseInt(match[1] || '0');
-  const minutes = parseInt(match[2] || '0');
-  const seconds = parseInt(match[3] || '0');
-  
-  if (hours > 0) {
-    return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-  }
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
