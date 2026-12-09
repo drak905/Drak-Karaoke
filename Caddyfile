@@ -1,0 +1,24 @@
+{
+	admin off
+	auto_https disable_redirects
+}
+
+# Works behind Cloudflare SSL/TLS "Full" mode; for "Full (Strict)", replace
+# `tls internal` with: tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key
+http://{$APP_DOMAIN} {
+	bind {$CADDY_BIND_HOST:0.0.0.0}
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:5000
+}
+
+https://{$APP_DOMAIN} {
+	bind {$CADDY_BIND_HOST:0.0.0.0}
+	tls internal
+	encode zstd gzip
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+	reverse_proxy 127.0.0.1:5000
+}

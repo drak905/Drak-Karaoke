@@ -1,0 +1,15 @@
+node_modules
+dist
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+backups
+coverage
+playwright-report
+test-results
+*.log
+*.bak*
+.DS_Store
+tests

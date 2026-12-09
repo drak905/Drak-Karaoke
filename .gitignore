@@ -4,3 +4,25 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Keys, certs & backups
+*.pem
+*.key
+*.crt
+*.sql
+*.sql.gz
+*.dump
+id_rsa*
+id_ed25519*
+backups/
+
+# Test & build artifacts
+coverage/
+playwright-report/
+test-results/
+*.log
