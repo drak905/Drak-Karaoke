@@ -1,14 +1,14 @@
 # Drak Karaoke
 
-[![Release](https://img.shields.io/github/v/release/drak905/replit_kara?color=ff1e2d&label=release)](https://github.com/drak905/replit_kara/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/drak905/replit_kara)
+[![Release](https://img.shields.io/github/v/release/drak905/Drak-Karaoke?color=ff1e2d&label=release)](https://github.com/drak905/Drak-Karaoke/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/drak905/Drak-Karaoke)
 
 Turn any Smart TV and smartphones into a real-time home karaoke system — **no app installation needed**.
 
-- **Product Page (Vietnamese & English):** https://drak905.github.io/replit_kara/
+- **Product Page (Vietnamese & English):** https://drak905.github.io/Drak-Karaoke/
 - **Live TV Screen:** https://oke.thinh905.net/tv
 - **Mobile Remote:** https://oke.thinh905.net/mobile
-- **GitHub Releases:** https://github.com/drak905/replit_kara/releases
+- **GitHub Releases:** https://github.com/drak905/Drak-Karaoke/releases
 
 <p align="center">
   <img src="./docs/images/hero-banner.png" alt="Drak Karaoke Smart TV and Mobile Controller" width="100%" />
@@ -57,8 +57,8 @@ Turn any Smart TV and smartphones into a real-time home karaoke system — **no 
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/drak905/replit_kara.git drak-karaoke
-   cd drak-karaoke
+   git clone https://github.com/drak905/Drak-Karaoke.git
+   cd Drak-Karaoke
    ```
 
 2. **Configure environment variables**
