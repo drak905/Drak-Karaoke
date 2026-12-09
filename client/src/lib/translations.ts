@@ -3,8 +3,8 @@ export type Language = 'vi' | 'en';
 export const translations = {
   vi: {
     // TV Page
-    karaokeTV: 'Karaoke TV',
-    karaoke: 'Karaoke',
+    karaokeTV: 'Drak Karaoke TV',
+    karaoke: 'Drak Karaoke',
     createRoomDescription: 'Tạo phòng để bắt đầu buổi hát karaoke',
     createRoom: 'Tạo Phòng',
     creating: 'Đang tạo...',
@@ -24,7 +24,7 @@ export const translations = {
     unknownSong: 'Bài hát không xác định',
     
     // Mobile Page
-    joinKaraoke: 'Tham Gia Karaoke',
+    joinKaraoke: 'Tham Gia Drak Karaoke',
     enterRoomCode: 'Nhập mã phòng hiển thị trên TV',
     invalidCode: 'Mã Không Hợp Lệ',
     enterSixCharCode: 'Vui lòng nhập mã phòng 6 ký tự',
@@ -63,8 +63,8 @@ export const translations = {
   },
   en: {
     // TV Page
-    karaokeTV: 'Karaoke TV',
-    karaoke: 'Karaoke',
+    karaokeTV: 'Drak Karaoke TV',
+    karaoke: 'Drak Karaoke',
     createRoomDescription: 'Create a room to start your karaoke session',
     createRoom: 'Create Room',
     creating: 'Creating...',
@@ -84,7 +84,7 @@ export const translations = {
     unknownSong: 'Unknown Song',
     
     // Mobile Page
-    joinKaraoke: 'Join Karaoke',
+    joinKaraoke: 'Join Drak Karaoke',
     enterRoomCode: 'Enter the room code shown on the TV',
     invalidCode: 'Invalid Code',
     enterSixCharCode: 'Please enter a 6-character room code',

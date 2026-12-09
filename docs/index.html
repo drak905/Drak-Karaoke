@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Drak Karaoke — Hệ thống Karaoke tại nhà cho Smart TV &amp; Điện thoại</title>
+    <meta
+      name="description"
+      content="Biến Smart TV và điện thoại thành dàn karaoke tại nhà với hàng chờ thời gian thực, quét QR tham gia ngay và tìm bài hát YouTube."
+    />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a href="#top" class="brand">
+          <span class="brand-mark" aria-hidden="true">♪</span>
+          <span>Drak Karaoke</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Điều hướng chính">
+          <a href="#how-it-works" data-i18n="navHow">Cách hoạt động</a>
+          <a href="#dual-screen" data-i18n="navDual">TV &amp; Điện thoại</a>
+          <a href="#features" data-i18n="navFeatures">Tính năng</a>
+          <a href="#deploy" data-i18n="navDeploy">Tự triển khai</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button
+            type="button"
+            id="lang-toggle"
+            class="lang-toggle"
+            aria-label="Chuyển ngôn ngữ Tiếng Việt / English"
+          >
+            <span class="pill active" data-lang-pill="vi">VI</span>
+            <span class="pill" data-lang-pill="en">EN</span>
+          </button>
+          <a
+            href="https://oke.thinh905.net/tv"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+            data-i18n="navOpenApp"
+          >
+            Mở TV
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="badge">
+              <span class="badge-dot" aria-hidden="true"></span>
+              <span data-i18n="heroBadge">Miễn phí · Mã nguồn mở · Không cần cài ứng dụng</span>
+            </div>
+            <h1>
+              <span data-i18n="heroTitleStart">Biến Smart TV thành </span>
+              <span class="accent" data-i18n="heroTitleAccent">phòng Karaoke tại nhà</span>
+            </h1>
+            <p class="hero-subtitle" data-i18n="heroSubtitle">
+              Mở TV, quét mã QR bằng điện thoại để tìm bài YouTube, xếp hàng chờ và hát cùng gia đình hoặc bạn bè — mọi thứ đồng bộ tức thì theo thời gian thực.
+            </p>
+            <div class="hero-cta">
+              <a
+                href="https://oke.thinh905.net/tv"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-lg"
+                data-i18n="heroCtaPrimary"
+              >
+                Mở Drak Karaoke trên TV
+              </a>
+              <a
+                href="https://github.com/drak905/replit_kara"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline btn-lg"
+                data-i18n="heroCtaSecondary"
+              >
+                Xem trên GitHub
+              </a>
+            </div>
+            <div class="hero-meta">
+              <span>✓ <span data-i18n="heroMeta1">Quét QR bằng camera điện thoại</span></span>
+              <span>✓ <span data-i18n="heroMeta2">Hỗ trợ Smart TV / Android TV / Hisense</span></span>
+              <span>✓ <span data-i18n="heroMeta3">Song ngữ Việt / Anh &amp; Tìm bằng giọng nói</span></span>
+            </div>
+          </div>
+
+          <div class="hero-media">
+            <img
+              src="./images/hero-banner.png"
+              alt="Drak Karaoke Smart TV and Mobile Controller"
+              width="1280"
+              height="720"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section id="how-it-works" class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker" data-i18n="howKicker">Hướng dẫn sử dụng</span>
+            <h2 data-i18n="howTitle">Chỉ 3 bước để bắt đầu hát</h2>
+            <p data-i18n="howSubtitle">
+              Bất kỳ ai trong phòng khách đều có thể quét mã QR trên màn hình TV và thêm bài hát từ trình duyệt điện thoại.
+            </p>
+          </div>
+
+          <div class="diagram-frame">
+            <img
+              id="workflow-diagram"
+              src="./images/how-it-works-vi.svg"
+              alt="Sơ đồ 3 bước sử dụng Drak Karaoke"
+              width="1200"
+              height="540"
+            />
+          </div>
+
+          <div class="steps-grid">
+            <article class="card">
+              <div class="step-num">1</div>
+              <h3 data-i18n="step1Title">Mở TV &amp; Tạo phòng</h3>
+              <p data-i18n="step1Desc">
+                Truy cập /tv trên trình duyệt Smart TV (hoặc laptop cắm TV) và bấm Tạo Phòng để nhận mã phòng 6 ký tự cùng mã QR.
+              </p>
+            </article>
+            <article class="card">
+              <div class="step-num">2</div>
+              <h3 data-i18n="step2Title">Quét QR &amp; Chọn bài hát</h3>
+              <p data-i18n="step2Desc">
+                Dùng camera điện thoại quét mã QR trên góc TV, tìm bài karaoke trên YouTube bằng gõ phím hoặc micro giọng nói.
+              </p>
+            </article>
+            <article class="card">
+              <div class="step-num">3</div>
+              <h3 data-i18n="step3Title">Phát trực tiếp &amp; Hát cùng nhau</h3>
+              <p data-i18n="step3Desc">
+                TV tự động phát bài hát, hiển thị danh sách Tiếp theo, vỗ tay chấm điểm khi kết thúc và hỗ trợ nhiều người cùng chọn bài.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dual Interface -->
+      <section id="dual-screen" class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker" data-i18n="dualKicker">Thiết kế hai màn hình</span>
+            <h2 data-i18n="dualTitle">Tối ưu riêng cho TV phòng khách &amp; Điện thoại cầm tay</h2>
+            <p data-i18n="dualSubtitle">
+              Giao diện TV nền đen rạp chiếu giảm chói mắt, còn giao diện điện thoại sáng rõ dễ bấm ngay dưới ánh đèn.
+            </p>
+          </div>
+
+          <div class="dual-grid">
+            <article class="interface-card interface-tv">
+              <span class="route-pill" data-i18n="tvPill">Giao diện TV · /tv</span>
+              <h3 data-i18n="tvTitle">Màn hình lớn cho TV &amp; Máy chiếu</h3>
+              <ul class="interface-list">
+                <li>
+                  <span class="check-dot">●</span>
+                  <span data-i18n="tvLi1">Nền đen toàn phần kèm trình phát YouTube chuẩn màn hình rộng 16:9.</span>
+                </li>
+                <li>
+                  <span class="check-dot">●</span>
+                  <span data-i18n="tvLi2">Mã QR hiển thị cố định ở góc phải bằng Canvas chống lỗi đảo màu trên Hisense / Android TV.</span>
+                </li>
+                <li>
+                  <span class="check-dot">●</span>
+                  <span data-i18n="tvLi3">Hiển thị danh sách khách đang tham gia, hàng chờ bài hát và bảng chấm điểm vui.</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="interface-card interface-mobile">
+              <span class="route-pill" data-i18n="mobilePill">Điều khiển · /mobile</span>
+              <h3 data-i18n="mobileTitle">Chọn bài từ mọi điện thoại</h3>
+              <ul class="interface-list">
+                <li>
+                  <span class="check-dot">●</span>
+                  <span data-i18n="mobileLi1">Quét QR để tự động điền mã phòng 6 ký tự hoặc nhập mã thủ công.</span>
+                </li>
+                <li>
+                  <span class="check-dot">●</span>
+                  <span data-i18n="mobileLi2">Tìm bài hát YouTube tích hợp sẵn micro tìm kiếm giọng nói tiếng Việt &amp; tiếng Anh.</span>
+                </li>
+                <li>
+                  <span class="check-dot">●</span>
+                  <span data-i18n="mobileLi3">Xem hàng chờ trực tiếp, thêm bài mới hoặc xóa bài sai ngay tức thì.</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section id="features" class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker" data-i18n="featuresKicker">Tính năng nổi bật</span>
+            <h2 data-i18n="featuresTitle">Ổn định cho cả buổi tiệc dài</h2>
+          </div>
+
+          <div class="features-grid">
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">🌐</div>
+              <h3 data-i18n="f1Title">Không cần cài app</h3>
+              <p data-i18n="f1Desc">
+                Chạy hoàn toàn trên trình duyệt TV, iOS Safari và Android Chrome qua một đường dẫn duy nhất.
+              </p>
+            </article>
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">🎙️</div>
+              <h3 data-i18n="f2Title">Tìm kiếm YouTube &amp; Giọng nói</h3>
+              <p data-i18n="f2Desc">
+                Tự động nối từ khóa karaoke, hiển thị thời lượng, ảnh thu nhỏ và xoay vòng nhiều khóa Google API.
+              </p>
+            </article>
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">⚡</div>
+              <h3 data-i18n="f3Title">Đồng bộ WebSocket thời gian thực</h3>
+              <p data-i18n="f3Desc">
+                Heartbeat mỗi 25-30 giây giữ kết nối bền vững qua Cloudflare và tự động kết nối lại nếu mạng chập chờn.
+              </p>
+            </article>
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">📺</div>
+              <h3 data-i18n="f4Title">Tối ưu cho trình duyệt Smart TV</h3>
+              <p data-i18n="f4Desc">
+                Tự khai báo color-scheme và render QR trên Canvas giúp tránh hoàn toàn lỗi ô trắng do Force Dark Mode.
+              </p>
+            </article>
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">⭐</div>
+              <h3 data-i18n="f5Title">Chấm điểm &amp; Vỗ tay giải trí</h3>
+              <p data-i18n="f5Desc">
+                Mỗi khi kết thúc bài hát, màn hình hiển thị điểm số kèm hiệu ứng vỗ tay trước khi chuyển bài tiếp theo.
+              </p>
+            </article>
+            <article class="card">
+              <div class="feature-icon" aria-hidden="true">🐳</div>
+              <h3 data-i18n="f6Title">Tự host trọn gói bằng Docker</h3>
+              <p data-i18n="f6Desc">
+                Kèm PostgreSQL, Caddy HTTPS, script sao lưu dữ liệu hằng ngày và bộ kiểm thử tự động TDD.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Self-host -->
+      <section id="deploy" class="section">
+        <div class="container">
+          <div class="deploy-box">
+            <div>
+              <span class="section-kicker" data-i18n="deployKicker">Mã nguồn mở &amp; Tự vận hành</span>
+              <h2 style="font-size: 1.85rem; margin-bottom: 0.75rem" data-i18n="deployTitle">
+                Triển khai trên VPS chỉ trong vài phút
+              </h2>
+              <p style="color: var(--text-muted); margin-bottom: 1.4rem" data-i18n="deployDesc">
+                Bạn có thể dùng trực tiếp bản chạy thử hoặc tự cài đặt Drak Karaoke trên VPS / máy chủ gia đình với Docker Compose và tên miền riêng.
+              </p>
+              <a
+                href="https://github.com/drak905/replit_kara/releases/tag/v1.0.0"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline"
+                data-i18n="deployReleaseBtn"
+              >
+                Tải bản phát hành v1.0.0
+              </a>
+            </div>
+
+            <div class="code-card">
+              <div class="code-head">
+                <span>Docker Compose Quickstart</span>
+                <button type="button" id="copy-deploy" class="copy-btn" data-i18n="copyBtn">
+                  Sao chép
+                </button>
+              </div>
+              <pre id="deploy-code">git clone https://github.com/drak905/replit_kara.git drak-karaoke
+cd drak-karaoke
+cp .env.example .env
+# Edit .env with APP_DOMAIN, POSTGRES_PASSWORD, SESSION_SECRET, GOOGLE_API_KEY
+docker compose up -d --build
+docker compose --profile migrate run --rm migrate</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p data-i18n="footerText">Drak Karaoke — Hệ thống Karaoke tại nhà mã nguồn mở (MIT).</p>
+        <div class="footer-links">
+          <a
+            href="https://oke.thinh905.net/tv"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="footerApp"
+            >Mở ứng dụng</a
+          >
+          <a
+            href="https://github.com/drak905/replit_kara"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="footerRepo"
+            >Mã nguồn GitHub</a
+          >
+          <a
+            href="https://github.com/drak905/replit_kara/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="footerReleases"
+            >Bản phát hành</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

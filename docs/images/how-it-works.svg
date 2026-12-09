@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="How Drak Karaoke Works">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#09090B" />
+      <stop offset="55%" stop-color="#111116" />
+      <stop offset="100%" stop-color="#180B0E" />
+    </linearGradient>
+    <linearGradient id="stageGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2D0910" />
+      <stop offset="60%" stop-color="#16161D" />
+      <stop offset="100%" stop-color="#0B0B0F" />
+    </linearGradient>
+    <linearGradient id="redAccent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF1E2D" />
+      <stop offset="100%" stop-color="#FF5238" />
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="540" rx="20" fill="url(#bgGrad)" />
+  <rect x="1" y="1" width="1198" height="538" rx="19" fill="none" stroke="#27272A" stroke-width="1.5" />
+
+  <!-- Header -->
+  <text x="600" y="48" text-anchor="middle" fill="#FAFAFA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="26" font-weight="700">How Drak Karaoke Works</text>
+  <text x="600" y="76" text-anchor="middle" fill="#A1A1AA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14">Turn any Smart TV and smartphones into a live home karaoke system — no app install needed</text>
+
+  <!-- Step 1 Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="40" y="102" width="336" height="344" rx="16" fill="#141418" stroke="#27272A" stroke-width="1.5" />
+  </g>
+  <rect x="60" y="122" width="68" height="24" rx="12" fill="#FF1E2D" fill-opacity="0.16" stroke="#FF1E2D" stroke-opacity="0.45" />
+  <text x="94" y="138" text-anchor="middle" fill="#FF4D58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="700">STEP 1</text>
+  <text x="60" y="168" fill="#FAFAFA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" font-weight="700">Open TV &amp; Create Room</text>
+  <text x="60" y="190" fill="#A1A1AA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5">Visit /tv on your Smart TV browser</text>
+
+  <!-- Step 1 Illustration: Smart TV with QR & Room Code -->
+  <rect x="60" y="206" width="296" height="202" rx="12" fill="#070709" stroke="#3F3F46" stroke-width="2" />
+  <rect x="176" y="408" width="64" height="6" rx="2" fill="#3F3F46" />
+  <rect x="150" y="414" width="116" height="5" rx="2.5" fill="#27272A" />
+  <!-- TV Header inside screen -->
+  <circle cx="80" cy="224" r="7" fill="#FF1E2D" />
+  <text x="93" y="228" fill="#FAFAFA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="700">Drak Karaoke TV</text>
+  <rect x="308" y="216" width="34" height="16" rx="4" fill="#27272A" />
+  <text x="325" y="227" text-anchor="middle" fill="#E4E4E7" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="600">VI/EN</text>
+  <line x1="68" y1="240" x2="348" y2="240" stroke="#27272A" stroke-width="1" />
+  <!-- Centered QR Box -->
+  <rect x="174" y="254" width="68" height="68" rx="8" fill="#FFFFFF" />
+  <!-- Minimalist realistic QR finder squares -->
+  <rect x="183" y="263" width="15" height="15" rx="2" fill="none" stroke="#000000" stroke-width="3" />
+  <rect x="188" y="268" width="5" height="5" fill="#000000" />
+  <rect x="218" y="263" width="15" height="15" rx="2" fill="none" stroke="#000000" stroke-width="3" />
+  <rect x="223" y="268" width="5" height="5" fill="#000000" />
+  <rect x="183" y="298" width="15" height="15" rx="2" fill="none" stroke="#000000" stroke-width="3" />
+  <rect x="188" y="303" width="5" height="5" fill="#000000" />
+  <rect x="204" y="265" width="6" height="6" fill="#000000" />
+  <rect x="204" y="280" width="8" height="6" fill="#000000" />
+  <rect x="218" y="285" width="7" height="7" fill="#000000" />
+  <rect x="206" y="296" width="7" height="7" fill="#000000" />
+  <rect x="222" y="302" width="10" height="10" fill="#000000" />
+  <!-- Room code & CTA -->
+  <text x="208" y="346" text-anchor="middle" fill="#FF2D3B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="800" letter-spacing="3">XQPA8G</text>
+  <rect x="150" y="362" width="116" height="26" rx="7" fill="url(#redAccent)" />
+  <text x="208" y="379" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="700">Create Room</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="384" y1="274" x2="418" y2="274" stroke="#FF1E2D" stroke-width="3" stroke-linecap="round" />
+  <polygon points="416,267 428,274 416,281" fill="#FF1E2D" />
+
+  <!-- Step 2 Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="432" y="102" width="336" height="344" rx="16" fill="#141418" stroke="#27272A" stroke-width="1.5" />
+  </g>
+  <rect x="452" y="122" width="68" height="24" rx="12" fill="#FF1E2D" fill-opacity="0.16" stroke="#FF1E2D" stroke-opacity="0.45" />
+  <text x="486" y="138" text-anchor="middle" fill="#FF4D58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="700">STEP 2</text>
+  <text x="452" y="168" fill="#FAFAFA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" font-weight="700">Scan QR &amp; Queue Songs</text>
+  <text x="452" y="190" fill="#A1A1AA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5">Search YouTube or use voice on any phone</text>
+
+  <!-- Step 2 Illustration: Phone + QR scan badge -->
+  <!-- Left scan callout -->
+  <rect x="452" y="258" width="76" height="68" rx="10" fill="#1D1D24" stroke="#3F3F46" />
+  <rect x="468" y="269" width="44" height="30" rx="5" fill="#FFFFFF" />
+  <rect x="475" y="275" width="9" height="9" fill="#09090B" />
+  <rect x="496" y="275" width="9" height="9" fill="#09090B" />
+  <rect x="475" y="287" width="9" height="6" fill="#09090B" />
+  <rect x="489" y="287" width="16" height="6" fill="#FF1E2D" />
+  <text x="490" y="315" text-anchor="middle" fill="#E4E4E7" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="600">Scan QR</text>
+  <line x1="528" y1="292" x2="546" y2="292" stroke="#52525B" stroke-width="2" stroke-dasharray="3 3" />
+
+  <!-- Phone Frame (Light Mobile UI) -->
+  <rect x="548" y="206" width="196" height="222" rx="18" fill="#FFFFFF" stroke="#3F3F46" stroke-width="3" />
+  <rect x="626" y="213" width="40" height="4" rx="2" fill="#D4D4D8" />
+  <!-- Phone top header -->
+  <text x="562" y="232" fill="#09090B" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="700">Mobile Remote</text>
+  <rect x="680" y="221" width="52" height="16" rx="5" fill="#F4F4F5" />
+  <text x="706" y="232" text-anchor="middle" fill="#E11D48" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="700">XQPA8G</text>
+  <!-- Search & Voice bar -->
+  <rect x="560" y="244" width="142" height="24" rx="7" fill="#F4F4F5" stroke="#E4E4E7" />
+  <text x="570" y="259" fill="#71717A" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9.5">Search karaoke...</text>
+  <rect x="708" y="244" width="24" height="24" rx="7" fill="#FFE4E6" />
+  <circle cx="720" cy="256" r="4" fill="#FF1E2D" />
+  <!-- Song Card 1 -->
+  <rect x="560" y="278" width="172" height="44" rx="8" fill="#FAFAFA" stroke="#E4E4E7" />
+  <rect x="568" y="286" width="40" height="28" rx="4" fill="url(#stageGlow)" />
+  <rect x="615" y="290" width="76" height="7" rx="3" fill="#27272A" />
+  <rect x="615" y="302" width="52" height="5" rx="2.5" fill="#A1A1AA" />
+  <rect x="702" y="288" width="22" height="22" rx="6" fill="#FF1E2D" />
+  <text x="713" y="303" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700">+</text>
+  <!-- Song Card 2 -->
+  <rect x="560" y="330" width="172" height="44" rx="8" fill="#FAFAFA" stroke="#E4E4E7" />
+  <rect x="568" y="338" width="40" height="28" rx="4" fill="#27272A" />
+  <rect x="615" y="342" width="68" height="7" rx="3" fill="#3F3F46" />
+  <rect x="615" y="354" width="46" height="5" rx="2.5" fill="#A1A1AA" />
+  <rect x="702" y="340" width="22" height="22" rx="6" fill="#FF1E2D" />
+  <text x="713" y="355" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700">+</text>
+  <!-- Success toast -->
+  <rect x="566" y="384" width="160" height="28" rx="7" fill="#00C853" />
+  <text x="646" y="402" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="700">Added to Queue!</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="776" y1="274" x2="810" y2="274" stroke="#FF1E2D" stroke-width="3" stroke-linecap="round" />
+  <polygon points="808,267 820,274 808,281" fill="#FF1E2D" />
+
+  <!-- Step 3 Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="824" y="102" width="336" height="344" rx="16" fill="#141418" stroke="#27272A" stroke-width="1.5" />
+  </g>
+  <rect x="844" y="122" width="68" height="24" rx="12" fill="#00C853" fill-opacity="0.16" stroke="#00C853" stroke-opacity="0.45" />
+  <text x="878" y="138" text-anchor="middle" fill="#22C55E" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="700">STEP 3</text>
+  <text x="844" y="168" fill="#FAFAFA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" font-weight="700">Play on TV &amp; Sing Live</text>
+  <text x="844" y="190" fill="#A1A1AA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5">Auto-plays on TV with live queue &amp; score</text>
+
+  <!-- Step 3 Illustration: TV playing with corner QR, controls & queue -->
+  <rect x="844" y="206" width="296" height="202" rx="12" fill="#070709" stroke="#3F3F46" stroke-width="2" />
+  <rect x="960" y="408" width="64" height="6" rx="2" fill="#3F3F46" />
+  <rect x="934" y="414" width="116" height="5" rx="2.5" fill="#27272A" />
+  <!-- TV Header with persistent corner QR -->
+  <circle cx="862" cy="224" r="6" fill="#FF1E2D" />
+  <rect x="874" y="216" width="54" height="15" rx="5" fill="#18181B" stroke="#27272A" />
+  <circle cx="882" cy="223.5" r="3" fill="#00C853" />
+  <text x="903" y="227" text-anchor="middle" fill="#D4D4D8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="8.5">2 Guests</text>
+  <rect x="1064" y="212" width="68" height="26" rx="5" fill="#18181B" />
+  <rect x="1068" y="215" width="20" height="20" rx="3" fill="#FFFFFF" />
+  <rect x="1071" y="218" width="5" height="5" fill="#000000" />
+  <rect x="1080" y="218" width="5" height="5" fill="#000000" />
+  <rect x="1071" y="227" width="5" height="5" fill="#000000" />
+  <rect x="1080" y="227" width="5" height="5" fill="#000000" />
+  <text x="1110" y="228" text-anchor="middle" fill="#FF2D3B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="700">XQPA8G</text>
+  <!-- Stage Video Area -->
+  <rect x="856" y="244" width="272" height="106" rx="8" fill="url(#stageGlow)" stroke="#27272A" />
+  <!-- Equalizer bars -->
+  <rect x="936" y="290" width="8" height="36" rx="3" fill="#FF1E2D" opacity="0.7" />
+  <rect x="950" y="274" width="8" height="52" rx="3" fill="#FF4D58" opacity="0.85" />
+  <rect x="964" y="262" width="8" height="64" rx="3" fill="#FF1E2D" />
+  <rect x="978" y="282" width="8" height="44" rx="3" fill="#FB923C" opacity="0.9" />
+  <rect x="992" y="268" width="8" height="58" rx="3" fill="#FF1E2D" opacity="0.85" />
+  <rect x="1006" y="294" width="8" height="32" rx="3" fill="#FF4D58" opacity="0.75" />
+  <!-- Score Badge -->
+  <rect x="1060" y="254" width="58" height="24" rx="12" fill="#18181B" fill-opacity="0.9" stroke="#FACC15" stroke-opacity="0.6" />
+  <text x="1089" y="270" text-anchor="middle" fill="#FACC15" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="800">96 ★</text>
+  <!-- Bottom Now Playing bar -->
+  <text x="868" y="340" fill="#E4E4E7" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9.5" font-weight="600">Now Playing</text>
+  <circle cx="1096" cy="336" r="8" fill="#27272A" />
+  <circle cx="1116" cy="336" r="8" fill="#FF1E2D" />
+  <!-- Up Next queue strip -->
+  <rect x="856" y="358" width="132" height="38" rx="6" fill="#18181B" stroke="#FF1E2D" stroke-width="1.5" />
+  <text x="866" y="375" fill="#FF4D58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700">1. Playing</text>
+  <rect x="866" y="381" width="96" height="5" rx="2" fill="#E4E4E7" />
+  <rect x="996" y="358" width="132" height="38" rx="6" fill="#18181B" stroke="#27272A" />
+  <text x="1006" y="375" fill="#A1A1AA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700">2. Up Next</text>
+  <rect x="1006" y="381" width="88" height="5" rx="2" fill="#71717A" />
+
+  <!-- Bottom WebSocket Sync Footer Bar -->
+  <rect x="40" y="468" width="1120" height="48" rx="12" fill="#111116" stroke="#27272A" />
+  <circle cx="322" cy="492" r="5" fill="#00C853" />
+  <text x="610" y="497" text-anchor="middle" fill="#D4D4D8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13.5" font-weight="600">Instant Two-Way WebSocket Sync  •  Multiple Guests Join Together  •  Play, Pause, Skip &amp; Voice Search</text>
+</svg>

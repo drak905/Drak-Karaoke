@@ -13,3 +13,4 @@ test-results
 *.bak*
 .DS_Store
 tests
+docs
